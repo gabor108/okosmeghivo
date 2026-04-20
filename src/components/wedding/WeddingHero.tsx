@@ -16,6 +16,9 @@ export function WeddingHero({
 }: WeddingHeroProps) {
   return (
     <header className="relative overflow-hidden bg-cream">
+      {/* Drifting petals around the hero */}
+      <FloatingPetals />
+
       <div className="relative mx-auto max-w-[680px] px-3 pt-4 sm:pt-8">
         {/* Cover artwork with names centered in the floral wreath */}
         <div className="relative aspect-[4/5] sm:aspect-[9/13] w-full">
