@@ -3,9 +3,11 @@ import { z } from "zod";
 import { BotanicalDivider } from "./BotanicalDivider";
 
 const rsvpSchema = z.object({
+  guestName: z.string().trim().min(1, "Kérjük add meg a neved.").max(120),
   attending: z.enum(["yes", "no"]),
-  adults: z.number().int().min(0).max(10),
+  totalGuests: z.number().int().min(1).max(10),
   children: z.number().int().min(0).max(10),
+  needsLodging: z.boolean(),
   message: z.string().trim().max(500).optional(),
 });
 
@@ -13,10 +15,12 @@ type Attending = "yes" | "no" | null;
 
 const STORAGE_KEY = "wedding-rsvp-draft";
 
-export function RsvpForm({ guestName }: { guestName?: string }) {
+export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
+  const [guestName, setGuestName] = useState(initialGuest ?? "");
   const [attending, setAttending] = useState<Attending>(null);
-  const [adults, setAdults] = useState(1);
+  const [totalGuests, setTotalGuests] = useState(1);
   const [children, setChildren] = useState(0);
+  const [needsLodging, setNeedsLodging] = useState(false);
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,9 +35,11 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
     }
 
     const result = rsvpSchema.safeParse({
+      guestName,
       attending,
-      adults: attending === "yes" ? adults : 0,
+      totalGuests: attending === "yes" ? totalGuests : 0,
       children: attending === "yes" ? children : 0,
+      needsLodging: attending === "yes" ? needsLodging : false,
       message: message.trim() || undefined,
     });
 
@@ -45,7 +51,7 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ ...result.data, guestName, savedAt: Date.now() }),
+        JSON.stringify({ ...result.data, savedAt: Date.now() }),
       );
     } catch {
       /* localStorage may be disabled */
@@ -55,22 +61,25 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
 
   if (submitted) {
     return (
-      <section className="px-6 py-20">
+      <section className="px-6 py-24">
         <div className="max-w-xl mx-auto text-center">
-          <div className="rounded-3xl bg-card p-12" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div
+            className="rounded-3xl bg-card p-12"
+            style={{ boxShadow: "var(--shadow-card)" }}
+          >
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-sage-soft">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-forest">
                 <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <p className="eyebrow">Köszönjük</p>
-            <h2 className="font-serif text-4xl mt-3 text-foreground">
+            <h2 className="font-serif text-4xl mt-3 text-foreground italic">
               {attending === "yes" ? "Alig várjuk!" : "Köszönjük a visszajelzést"}
             </h2>
             <p className="mt-4 text-muted-foreground">
               {attending === "yes"
                 ? "Visszajelzésedet rögzítettük. Találkozunk a nagy napon!"
-                : "Sajnáljuk, hogy nem tudsz eljönni — gondolatban veled leszünk."}
+                : "Sajnáljuk, hogy nem tudtok eljönni — gondolatban veletek leszünk."}
             </p>
             <div className="mt-8 max-w-[160px] mx-auto">
               <BotanicalDivider />
@@ -88,27 +97,73 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
   }
 
   return (
-    <section id="rsvp" className="px-6 py-20 sm:py-24">
+    <section id="rsvp" className="px-6 py-24">
       <div className="max-w-xl mx-auto">
         <div className="text-center">
-          <p className="eyebrow">Visszajelzés</p>
-          <h2 className="font-serif text-4xl sm:text-5xl mt-3 text-foreground">
-            Eljössz?
+          <h2 className="font-serif text-5xl sm:text-6xl text-foreground italic">
+            Visszajelzés
           </h2>
-          <p className="mt-4 text-muted-foreground">
-            Kérjük, jelezd vissza{guestName ? `, ${guestName}` : ""},
-            hogy ott leszel-e velünk.
-          </p>
-          <div className="mt-8 max-w-[200px] mx-auto">
+          <div className="mt-8 max-w-[160px] mx-auto">
             <BotanicalDivider />
           </div>
         </div>
 
+        <p className="mt-10 text-foreground/80 leading-relaxed text-center">
+          Jogosítványotok megóvása érdekében a tanyán szobák is foglalhatók.
+          Ezek önköltségesek, a foglalásban viszont szívesen segítünk. Kérjük,
+          hogy szállásigényeteket és részvételeteket{" "}
+          <span className="font-medium text-forest">
+            augusztus 1-ig jelezzétek nekünk!
+          </span>
+        </p>
+
+        {/* Lodging info card */}
+        <div className="mt-10 mx-auto max-w-xs">
+          <div
+            className="rounded-2xl bg-sage-soft/40 border border-sage/30 p-6 text-center"
+            style={{ boxShadow: "var(--shadow-soft)" }}
+          >
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-card text-gold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 18v-6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6M3 18h18M3 18v2M21 18v2M7 9V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" />
+              </svg>
+            </div>
+            <p className="mt-3 font-serif text-lg text-foreground">
+              Szállás a tanyán
+            </p>
+            <p className="mt-2">
+              <span className="font-serif text-2xl text-gold">15 €</span>
+              <span className="text-sm text-muted-foreground"> / fő</span>
+            </p>
+          </div>
+        </div>
+
+        <p className="mt-10 text-center text-foreground/80 italic">
+          Arra kérünk, akkor is jelezz vissza, ha bármilyen okból nem tudsz
+          eljönni.
+        </p>
+
         <form
           onSubmit={handleSubmit}
-          className="mt-12 rounded-3xl bg-card p-7 sm:p-10 space-y-7"
+          className="mt-10 rounded-3xl bg-card p-7 sm:p-10 space-y-7"
           style={{ boxShadow: "var(--shadow-card)" }}
         >
+          {/* Guest name */}
+          <div>
+            <label className="eyebrow mb-3 block" htmlFor="guest-name">
+              Neved / Család neve
+            </label>
+            <input
+              id="guest-name"
+              type="text"
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value.slice(0, 120))}
+              placeholder="Minta János és családja"
+              className="w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition"
+              required
+            />
+          </div>
+
           {/* Attending toggle */}
           <fieldset>
             <legend className="eyebrow mb-3 block">Részvétel</legend>
@@ -116,15 +171,13 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
               <ChoiceCard
                 selected={attending === "yes"}
                 onClick={() => setAttending("yes")}
-                label="Örömmel jövök"
-                sub="Ott leszek"
+                label="Örömmel jövünk"
                 tone="primary"
               />
               <ChoiceCard
                 selected={attending === "no"}
                 onClick={() => setAttending("no")}
                 label="Sajnos nem"
-                sub="Nem tudok jönni"
                 tone="muted"
               />
             </div>
@@ -133,20 +186,71 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
           {/* Guest count — only when attending */}
           {attending === "yes" && (
             <div className="space-y-5 animate-in fade-in slide-in-from-top-2 duration-500">
-              <Counter
-                label="Felnőtt"
-                hint="14 év felett"
-                value={adults}
-                onChange={setAdults}
-                min={1}
-              />
-              <Counter
-                label="Gyerek"
-                hint="0–14 év között"
-                value={children}
-                onChange={setChildren}
-                min={0}
-              />
+              <div>
+                <label className="eyebrow mb-3 block" htmlFor="total-guests">
+                  Hány fő részvételére számítsunk?
+                </label>
+                <SelectDropdown
+                  id="total-guests"
+                  value={totalGuests}
+                  onChange={(v) => {
+                    setTotalGuests(v);
+                    if (children > v) setChildren(v);
+                  }}
+                  options={Array.from({ length: 10 }, (_, i) => ({
+                    value: i + 1,
+                    label: `${i + 1} fő`,
+                  }))}
+                />
+              </div>
+
+              <div>
+                <label className="eyebrow mb-3 block" htmlFor="children-count">
+                  Ebből gyermek 0–2 év
+                </label>
+                <SelectDropdown
+                  id="children-count"
+                  value={children}
+                  onChange={setChildren}
+                  options={Array.from(
+                    { length: totalGuests + 1 },
+                    (_, i) => ({ value: i, label: String(i) }),
+                  )}
+                />
+              </div>
+
+              {/* Lodging checkbox */}
+              <button
+                type="button"
+                onClick={() => setNeedsLodging(!needsLodging)}
+                className={`w-full flex items-center gap-4 rounded-xl border p-4 text-left transition ${
+                  needsLodging
+                    ? "border-forest bg-sage-soft/60"
+                    : "border-border bg-background/60 hover:border-sage"
+                }`}
+              >
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
+                    needsLodging
+                      ? "border-forest bg-forest text-cream"
+                      : "border-border bg-background"
+                  }`}
+                >
+                  {needsLodging && (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                      <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span>
+                  <span className="block font-medium text-foreground">
+                    Szállást szeretnénk a tanyán
+                  </span>
+                  <span className="block text-xs text-muted-foreground mt-0.5">
+                    15 € / fő — segítünk a foglalásban
+                  </span>
+                </span>
+              </button>
             </div>
           )}
 
@@ -161,7 +265,7 @@ export function RsvpForm({ guestName }: { guestName?: string }) {
               onChange={(e) => setMessage(e.target.value.slice(0, 500))}
               placeholder="Pár kedves szó, étel-allergia, vagy bármi amit tudnunk kell…"
               rows={4}
-              className="w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition resize-none font-sans"
+              className="w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition resize-none"
             />
             <p className="mt-1.5 text-right text-xs text-muted-foreground">
               {message.length}/500
@@ -192,17 +296,15 @@ function ChoiceCard({
   selected,
   onClick,
   label,
-  sub,
   tone,
 }: {
   selected: boolean;
   onClick: () => void;
   label: string;
-  sub: string;
   tone: "primary" | "muted";
 }) {
   const base =
-    "group relative rounded-2xl border p-5 text-left transition-all duration-300";
+    "group relative rounded-2xl border p-5 text-center transition-all duration-300";
   const selectedStyle =
     tone === "primary"
       ? "border-forest bg-forest text-primary-foreground shadow-[var(--shadow-soft)]"
@@ -217,89 +319,50 @@ function ChoiceCard({
       className={`${base} ${selected ? selectedStyle : idle}`}
       aria-pressed={selected}
     >
-      <span
-        className={`absolute right-4 top-4 flex h-5 w-5 items-center justify-center rounded-full border ${
-          selected
-            ? tone === "primary"
-              ? "border-primary-foreground/60 bg-primary-foreground/10"
-              : "border-forest bg-forest"
-            : "border-border"
-        }`}
-      >
-        {selected && (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className={tone === "primary" ? "text-primary-foreground" : "text-cream"}>
-            <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </span>
       <p className="font-serif text-xl">{label}</p>
-      <p className={`mt-1 text-xs ${selected && tone === "primary" ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-        {sub}
-      </p>
     </button>
   );
 }
 
-function Counter({
-  label,
-  hint,
+function SelectDropdown({
+  id,
   value,
   onChange,
-  min,
+  options,
 }: {
-  label: string;
-  hint: string;
+  id: string;
   value: number;
   onChange: (v: number) => void;
-  min: number;
+  options: { value: number; label: string }[];
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <p className="font-serif text-lg text-foreground">{label}</p>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </div>
-      <div className="flex items-center gap-1 rounded-full border border-border bg-background/60 p-1">
-        <CounterButton
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          label="−"
-          ariaLabel="Csökkentés"
-        />
-        <span className="w-10 text-center font-serif text-lg text-foreground tabular-nums">
-          {value}
-        </span>
-        <CounterButton
-          onClick={() => onChange(Math.min(10, value + 1))}
-          disabled={value >= 10}
-          label="+"
-          ariaLabel="Növelés"
-        />
-      </div>
+    <div className="relative">
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full appearance-none rounded-xl border border-border bg-background/60 px-4 py-3 pr-10 text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition"
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sage"
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
     </div>
-  );
-}
-
-function CounterButton({
-  onClick,
-  disabled,
-  label,
-  ariaLabel,
-}: {
-  onClick: () => void;
-  disabled: boolean;
-  label: string;
-  ariaLabel: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      className="flex h-9 w-9 items-center justify-center rounded-full text-forest transition hover:bg-sage-soft disabled:opacity-30 disabled:hover:bg-transparent"
-    >
-      {label}
-    </button>
   );
 }
