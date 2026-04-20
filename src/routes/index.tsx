@@ -4,6 +4,8 @@ import { WelcomeSection } from "@/components/wedding/WelcomeSection";
 import { ProgramTimeline } from "@/components/wedding/ProgramTimeline";
 import { VenuesSection } from "@/components/wedding/VenuesSection";
 import { RsvpForm } from "@/components/wedding/RsvpForm";
+import { Countdown } from "@/components/wedding/Countdown";
+import { ContactSection } from "@/components/wedding/ContactSection";
 import { Footer } from "@/components/wedding/Footer";
 
 export const Route = createFileRoute("/")({
@@ -37,6 +39,8 @@ function Index() {
       <ProgramTimeline />
       <VenuesSection />
       <RsvpForm guestName={guestName} />
+      <Countdown />
+      <ContactSection />
       <Footer brideName={WEDDING.brideName} groomName={WEDDING.groomName} />
     </main>
   );
