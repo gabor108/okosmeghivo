@@ -13,9 +13,10 @@ function getRemaining() {
 }
 
 export function Countdown() {
-  const [time, setTime] = useState(getRemaining());
+  const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
+    setTime(getRemaining());
     const id = setInterval(() => setTime(getRemaining()), 1000);
     return () => clearInterval(id);
   }, []);
