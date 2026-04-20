@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ProgramItem {
   time: string;
@@ -47,8 +47,34 @@ const program: ProgramItem[] = [
 ];
 
 export function ProgramTimeline() {
-  // Highlight first by default; user can tap to activate any step
   const [activeIndex, setActiveIndex] = useState(0);
+  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const anchor = window.innerHeight * 0.45;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      itemRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height / 2;
+        const dist = Math.abs(center - anchor);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      });
+      setActiveIndex(bestIdx);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, []);
 
   return (
     <section
@@ -76,7 +102,7 @@ export function ProgramTimeline() {
           </h2>
         </div>
 
-        <ol className="mt-16 relative space-y-10">
+        <ol className="mt-16 relative space-y-14">
           {/* vertical line */}
           <span
             className="absolute left-7 top-3 bottom-3 w-px bg-sage/30"
@@ -86,10 +112,14 @@ export function ProgramTimeline() {
           {program.map((item, i) => {
             const active = i === activeIndex;
             return (
-              <li key={i} className="relative pl-20">
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex(i)}
+              <li
+                key={i}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                className="relative pl-20"
+              >
+                <div
                   className={`absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 ${
                     active
                       ? "border-gold bg-forest-deep text-gold scale-110 shadow-[0_0_24px_oklch(0.72_0.11_75/0.35)]"
@@ -101,9 +131,13 @@ export function ProgramTimeline() {
                   {active && (
                     <span className="absolute inset-0 rounded-full border border-gold/40 animate-ping" />
                   )}
-                </button>
+                </div>
 
-                <div className="pt-1">
+                <div
+                  className={`pt-1 transition-all duration-500 ${
+                    active ? "opacity-100 translate-x-0" : "opacity-70"
+                  }`}
+                >
                   <p
                     className={`font-serif text-3xl sm:text-4xl tabular-nums transition-colors ${
                       active ? "text-cream" : "text-cream/85"
