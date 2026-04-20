@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WeddingHero } from "@/components/wedding/WeddingHero";
-import { EventDetails } from "@/components/wedding/EventDetails";
+import { WelcomeSection } from "@/components/wedding/WelcomeSection";
+import { ProgramTimeline } from "@/components/wedding/ProgramTimeline";
+import { VenuesSection } from "@/components/wedding/VenuesSection";
 import { RsvpForm } from "@/components/wedding/RsvpForm";
 import { Footer } from "@/components/wedding/Footer";
 
@@ -11,12 +13,12 @@ export const Route = createFileRoute("/")({
 const WEDDING = {
   brideName: "Réka",
   groomName: "Tibi",
-  date: "2025. SZEPTEMBER 13.",
-  location: "Balatonfüred · Kúria Étterem",
+  date: "2026. SZEPTEMBER 12.",
+  location: "Topolya · Mali Iđoš",
 };
 
 function Index() {
-  // Personal guest name will later come from URL slug (e.g. /?v=kovacs-csalad)
+  // Personal guest name from URL slug (e.g. /?v=Kovacs%20csalad)
   const guestName =
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("v") ?? undefined
@@ -31,7 +33,9 @@ function Index() {
         date={WEDDING.date}
         location={WEDDING.location}
       />
-      <EventDetails />
+      <WelcomeSection guestName={guestName} />
+      <ProgramTimeline />
+      <VenuesSection />
       <RsvpForm guestName={guestName} />
       <Footer brideName={WEDDING.brideName} groomName={WEDDING.groomName} />
     </main>
