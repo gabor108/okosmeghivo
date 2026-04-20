@@ -213,7 +213,7 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
                   value={children}
                   onChange={setChildren}
                   options={Array.from(
-                    { length: totalGuests + 1 },
+                    { length: Math.max(totalGuests + 1, 5) },
                     (_, i) => ({ value: i, label: String(i) }),
                   )}
                 />
@@ -257,13 +257,17 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
           {/* Message */}
           <div>
             <label className="eyebrow mb-3 block" htmlFor="rsvp-message">
-              Üzenet az ifjú párnak
+              {attending === "no" ? "Megjegyzés" : "Üzenet az ifjú párnak"}
             </label>
             <textarea
               id="rsvp-message"
               value={message}
               onChange={(e) => setMessage(e.target.value.slice(0, 500))}
-              placeholder="Pár kedves szó, étel-allergia, vagy bármi amit tudnunk kell…"
+              placeholder={
+                attending === "no"
+                  ? "Nagyon sajnáljuk, hogy nem tudunk ott lenni… pár kedves szó nektek"
+                  : "Pár kedves szó az ifjú párnak…"
+              }
               rows={4}
               className="w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition resize-none"
             />
