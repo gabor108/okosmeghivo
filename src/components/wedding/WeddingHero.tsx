@@ -1,5 +1,4 @@
-import botanical from "@/assets/wedding-botanical.jpg";
-import { BotanicalDivider } from "./BotanicalDivider";
+import cover from "@/assets/wedding-cover.jpg";
 
 interface WeddingHeroProps {
   guestName?: string;
@@ -18,58 +17,75 @@ export function WeddingHero({
 }: WeddingHeroProps) {
   return (
     <header className="relative overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.18]"
-        style={{
-          backgroundImage: `url(${botanical})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center top",
-        }}
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40"
-        style={{
-          background:
-            "linear-gradient(to bottom, transparent, var(--color-background))",
-        }}
-        aria-hidden="true"
-      />
+      <div className="relative mx-auto max-w-[520px] px-4 pt-6 sm:pt-10">
+        {/* Cover artwork with names centered in the floral wreath */}
+        <div className="relative aspect-[9/16] w-full">
+          <img
+            src={cover}
+            alt="Virágkoszorú Réka és Tibi esküvői meghívóján"
+            className="absolute inset-0 h-full w-full object-cover rounded-[2rem]"
+            width={1080}
+            height={1920}
+          />
 
-      <div className="relative px-6 pt-20 pb-16 text-center sm:pt-28 sm:pb-24">
-        {guestName && (
-          <p className="eyebrow mb-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
-            Kedves {guestName}
-          </p>
-        )}
+          {/* Names inside the floral circle */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="flex flex-col items-center text-center px-8 -translate-y-[6%] animate-in fade-in zoom-in-95 duration-1000">
+              {guestName && (
+                <p className="eyebrow mb-3 text-sage">Kedves {guestName}</p>
+              )}
+              <p className="font-serif text-xs sm:text-sm italic text-sage tracking-wide">
+                szeretettel várunk
+              </p>
+              <h1 className="mt-3 font-serif leading-[0.9] text-forest-deep">
+                <span className="block text-[clamp(2.5rem,11vw,4.5rem)] font-medium">
+                  {brideName}
+                </span>
+                <span
+                  className="block my-1 font-serif italic text-sage"
+                  style={{ fontSize: "clamp(1.25rem, 5vw, 1.75rem)" }}
+                >
+                  &amp;
+                </span>
+                <span className="block text-[clamp(2.5rem,11vw,4.5rem)] font-medium">
+                  {groomName}
+                </span>
+              </h1>
 
-        <p className="font-serif text-sm italic text-sage tracking-wide mb-3">
-          Szeretettel meghívunk
-        </p>
+              <div className="mt-4 flex items-center gap-2 text-sage">
+                <span className="h-px w-8 bg-sage/50" />
+                <span className="text-[10px] tracking-[0.3em] uppercase">
+                  {date}
+                </span>
+                <span className="h-px w-8 bg-sage/50" />
+              </div>
 
-        <h1 className="font-serif text-foreground leading-[0.95] tracking-tight">
-          <span className="block text-5xl sm:text-7xl font-medium">
-            {brideName}
-          </span>
-          <span className="block my-3 text-2xl sm:text-3xl italic text-sage font-normal">
-            &amp;
-          </span>
-          <span className="block text-5xl sm:text-7xl font-medium">
-            {groomName}
-          </span>
-        </h1>
-
-        <p className="mt-8 font-serif italic text-foreground/70 max-w-md mx-auto">
-          esküvői szertartására
-        </p>
-
-        <div className="mt-10 max-w-xs mx-auto">
-          <BotanicalDivider />
+              <p className="mt-2 font-serif italic text-sm text-foreground/70">
+                {location}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-8 space-y-1.5">
-          <p className="eyebrow text-foreground/60">{date}</p>
-          <p className="font-serif text-lg text-foreground/80">{location}</p>
+        {/* Scroll cue */}
+        <div className="mt-8 flex flex-col items-center gap-2 text-sage">
+          <span className="eyebrow text-sage/80">Görgess tovább</span>
+          <svg
+            width="18"
+            height="24"
+            viewBox="0 0 18 24"
+            fill="none"
+            className="animate-bounce"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 4v14m0 0l-6-6m6 6l6-6"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
       </div>
     </header>
