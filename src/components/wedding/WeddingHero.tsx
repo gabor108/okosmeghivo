@@ -16,6 +16,9 @@ export function WeddingHero({
 }: WeddingHeroProps) {
   return (
     <header className="relative overflow-hidden bg-cream">
+      {/* Drifting petals around the hero */}
+      <FloatingPetals />
+
       <div className="relative mx-auto max-w-[680px] px-3 pt-4 sm:pt-8">
         {/* Cover artwork with names centered in the floral wreath */}
         <div className="relative aspect-[4/5] sm:aspect-[9/13] w-full">
@@ -84,5 +87,52 @@ export function WeddingHero({
         </div>
       </div>
     </header>
+  );
+}
+
+/* Decorative drifting petals & leaves – each one animated individually */
+function FloatingPetals() {
+  const petals = [
+    { left: "6%",  delay: "0s",   dur: "16s", scale: 0.9,  type: "leaf",  color: "text-forest/40" },
+    { left: "18%", delay: "5s",   dur: "20s", scale: 0.6,  type: "petal", color: "text-gold/60" },
+    { left: "32%", delay: "10s",  dur: "18s", scale: 1,    type: "leaf",  color: "text-sage/50" },
+    { left: "48%", delay: "2s",   dur: "22s", scale: 0.7,  type: "petal", color: "text-gold/50" },
+    { left: "62%", delay: "7s",   dur: "17s", scale: 0.8,  type: "leaf",  color: "text-forest/35" },
+    { left: "78%", delay: "12s",  dur: "21s", scale: 0.55, type: "petal", color: "text-gold/55" },
+    { left: "90%", delay: "3s",   dur: "19s", scale: 0.85, type: "leaf",  color: "text-sage/45" },
+  ];
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {petals.map((p, i) => (
+        <span
+          key={i}
+          className={`absolute top-0 ${p.color} ${i % 2 === 0 ? "animate-petal-1" : "animate-petal-2"}`}
+          style={{
+            left: p.left,
+            animationDelay: p.delay,
+            animationDuration: p.dur,
+          }}
+        >
+          <span
+            className="block animate-petal-sway"
+            style={{ transform: `scale(${p.scale})` }}
+          >
+            {p.type === "leaf" ? (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C7 6 4 10 4 14c0 4 3 7 8 8 5-1 8-4 8-8 0-4-3-8-8-12z" opacity="0.85" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3c2 3 5 4 5 8s-3 6-5 6-5-2-5-6 3-5 5-8z" />
+              </svg>
+            )}
+          </span>
+        </span>
+      ))}
+    </div>
   );
 }

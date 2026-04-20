@@ -186,26 +186,33 @@
     );
   }
 
-  @keyframes hero-float {
-    0% {
-      transform: translateY(0) rotate(0deg) scale(1);
-    }
-    25% {
-      transform: translateY(-10px) rotate(-0.6deg) scale(1.012);
-    }
-    50% {
-      transform: translateY(-16px) rotate(0deg) scale(1.025);
-    }
-    75% {
-      transform: translateY(-9px) rotate(0.6deg) scale(1.012);
-    }
-    100% {
-      transform: translateY(0) rotate(0deg) scale(1);
-    }
+  @keyframes hero-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.012); }
   }
   .animate-hero-float {
-    animation: hero-float 8s ease-in-out infinite;
+    animation: hero-breathe 6s ease-in-out infinite;
     transform-origin: center;
     will-change: transform;
   }
+
+  @keyframes petal-fall-1 {
+    0% { transform: translate(0, -10%) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.85; }
+    90% { opacity: 0.85; }
+    100% { transform: translate(40px, 110vh) rotate(360deg); opacity: 0; }
+  }
+  @keyframes petal-fall-2 {
+    0% { transform: translate(0, -10%) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.7; }
+    100% { transform: translate(-50px, 110vh) rotate(-320deg); opacity: 0; }
+  }
+  @keyframes petal-sway {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+  }
+  .animate-petal-1 { animation: petal-fall-1 14s linear infinite; }
+  .animate-petal-2 { animation: petal-fall-2 18s linear infinite; }
+  .animate-petal-sway { animation: petal-sway 4s ease-in-out infinite; transform-origin: top center; }
 }
