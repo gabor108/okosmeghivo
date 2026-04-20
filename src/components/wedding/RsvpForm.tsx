@@ -60,28 +60,39 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
   };
 
   if (submitted) {
+    const isYes = attending === "yes";
     return (
       <section className="px-6 py-24">
         <div className="max-w-xl mx-auto text-center">
           <div
-            className="rounded-3xl bg-card p-12"
+            className="rounded-3xl bg-card p-12 animate-in fade-in zoom-in-95 duration-700"
             style={{ boxShadow: "var(--shadow-card)" }}
           >
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-sage-soft">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-forest">
-                <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <div
+              className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full ${
+                isYes ? "bg-sage-soft" : "bg-muted"
+              }`}
+            >
+              {isYes ? (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-forest">
+                  <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-forest">
+                  <path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
             </div>
-            <p className="eyebrow">Köszönjük</p>
+            <p className="eyebrow">
+              {isYes ? "Köszönjük a visszajelzést" : "Köszönjük, hogy jeleztétek"}
+            </p>
             <h2 className="font-serif text-4xl mt-3 text-foreground italic">
-              {attending === "yes"
-                ? "Köszönjük a visszajelzést!"
-                : "Köszönjük, hogy jeleztétek"}
+              {isYes ? "Alig várjuk, hogy találkozzunk!" : "Nagyon fogtok hiányozni"}
             </h2>
             <p className="mt-4 text-muted-foreground leading-relaxed">
-              {attending === "yes"
-                ? "Nagyon örülünk, hogy velünk ünnepeltek ezen a különleges napon. Alig várjuk, hogy találkozzunk veletek szeptember 12-én!"
-                : "Nagyon sajnáljuk, hogy nem tudtok eljönni — de hálásak vagyunk, hogy szántatok időt a visszajelzésre. Gondolatban veletek leszünk."}
+              {isYes
+                ? "Köszönjük, hogy velünk ünnepeltek ezen a különleges napon. A részleteket időben elküldjük — addig is, ha bármi kérdésetek van, keressetek minket bátran!"
+                : "Nagyon sajnáljuk, hogy nem tudtok eljönni — köszönjük, hogy szántatok időt a visszajelzésre. Gondolatban veletek leszünk a nagy napon, és reméljük, hamarosan találkozunk!"}
             </p>
             <div className="mt-8 max-w-[160px] mx-auto">
               <BotanicalDivider />
