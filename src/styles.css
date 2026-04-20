@@ -187,15 +187,24 @@
   }
 
   @keyframes hero-float {
-    0%, 100% {
-      transform: translateY(0) scale(1);
+    0% {
+      transform: translateY(0) rotate(0deg) scale(1);
+    }
+    25% {
+      transform: translateY(-10px) rotate(-0.6deg) scale(1.012);
     }
     50% {
-      transform: translateY(-8px) scale(1.015);
+      transform: translateY(-16px) rotate(0deg) scale(1.025);
+    }
+    75% {
+      transform: translateY(-9px) rotate(0.6deg) scale(1.012);
+    }
+    100% {
+      transform: translateY(0) rotate(0deg) scale(1);
     }
   }
   .animate-hero-float {
-    animation: hero-float 7s ease-in-out infinite;
+    animation: hero-float 8s ease-in-out infinite;
     transform-origin: center;
     will-change: transform;
   }

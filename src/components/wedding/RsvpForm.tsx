@@ -74,12 +74,14 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
             </div>
             <p className="eyebrow">Köszönjük</p>
             <h2 className="font-serif text-4xl mt-3 text-foreground italic">
-              {attending === "yes" ? "Alig várjuk!" : "Köszönjük a visszajelzést"}
-            </h2>
-            <p className="mt-4 text-muted-foreground">
               {attending === "yes"
-                ? "Visszajelzésedet rögzítettük. Találkozunk a nagy napon!"
-                : "Sajnáljuk, hogy nem tudtok eljönni — gondolatban veletek leszünk."}
+                ? "Köszönjük a visszajelzést!"
+                : "Köszönjük, hogy jeleztétek"}
+            </h2>
+            <p className="mt-4 text-muted-foreground leading-relaxed">
+              {attending === "yes"
+                ? "Nagyon örülünk, hogy velünk ünnepeltek ezen a különleges napon. Alig várjuk, hogy találkozzunk veletek szeptember 12-én!"
+                : "Nagyon sajnáljuk, hogy nem tudtok eljönni — de hálásak vagyunk, hogy szántatok időt a visszajelzésre. Gondolatban veletek leszünk."}
             </p>
             <div className="mt-8 max-w-[160px] mx-auto">
               <BotanicalDivider />
