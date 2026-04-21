@@ -1,4 +1,7 @@
 import cover from "@/assets/wedding-cover.jpg";
+import sprig1 from "@/assets/sprig-1.png";
+import sprig2 from "@/assets/sprig-2.png";
+import sprig3 from "@/assets/sprig-3.png";
 
 interface WeddingHeroProps {
   guestName?: string;
@@ -76,9 +79,35 @@ export function WeddingHero({
             height={1920}
           />
 
+          {/* Individually animated flower sprigs layered over the cover */}
+          <img
+            src={sprig1}
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 -left-3 w-24 sm:w-32 opacity-90 animate-sprig-a drop-shadow-sm"
+            alt=""
+          />
+          <img
+            src={sprig3}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-6 -right-4 w-20 sm:w-28 opacity-90 animate-sprig-b drop-shadow-sm"
+            alt=""
+          />
+          <img
+            src={sprig2}
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-2 left-4 w-16 sm:w-20 opacity-95 animate-sprig-c drop-shadow-sm"
+            alt=""
+          />
+          <img
+            src={sprig2}
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 right-6 w-12 sm:w-16 opacity-90 animate-sprig-spin drop-shadow-sm"
+            alt=""
+          />
+
           {/* Names inside the floral circle */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="flex flex-col items-center text-center px-6 -translate-y-[4%] animate-in fade-in zoom-in-95 duration-1000">
+            <div className="flex flex-col items-center text-center px-6 -translate-y-[6%] animate-in fade-in zoom-in-95 duration-1000">
               {guestName && (
                 <p className="eyebrow mb-3 text-sage">Kedves {guestName}</p>
               )}
@@ -99,16 +128,22 @@ export function WeddingHero({
                   {groomName}
                 </span>
               </h1>
-
-              <div className="mt-6 flex items-center gap-3 text-forest-deep">
-                <span className="h-px w-10 bg-forest-deep/40" />
-                <span className="font-serif text-[clamp(1rem,3.6vw,1.5rem)] tracking-[0.18em] uppercase">
-                  {date}
-                </span>
-                <span className="h-px w-10 bg-forest-deep/40" />
-              </div>
             </div>
           </div>
+        </div>
+
+        {/* Date placed BELOW the cover so it doesn't overlap the wreath */}
+        <div className="mt-6 flex flex-col items-center gap-3 text-forest-deep">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-12 bg-forest-deep/40" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-sage" aria-hidden="true">
+              <path d="M12 3c1.5 2.5 4 3.5 4 6.5S13.5 15 12 15s-4-2.5-4-5.5S10.5 5.5 12 3z" fill="currentColor" opacity="0.7" />
+            </svg>
+            <span className="h-px w-12 bg-forest-deep/40" />
+          </div>
+          <p className="font-serif text-[clamp(1.1rem,4vw,1.6rem)] tracking-[0.2em] uppercase">
+            {date}
+          </p>
         </div>
 
         {/* Scroll cue */}
@@ -135,4 +170,3 @@ export function WeddingHero({
     </header>
   );
 }
-
