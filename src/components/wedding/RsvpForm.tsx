@@ -171,7 +171,7 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
               type="text"
               value={guestName}
               onChange={(e) => setGuestName(e.target.value.slice(0, 120))}
-              placeholder="Minta János és családja"
+              placeholder=""
               className="w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition"
               required
             />
@@ -278,7 +278,7 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
               onChange={(e) => setMessage(e.target.value.slice(0, 500))}
               placeholder={
                 attending === "no"
-                  ? "Nagyon sajnáljuk, hogy nem tudunk ott lenni… pár kedves szó nektek"
+                  ? "Nagyon sajnáljuk, hogy nem tudunk ott lenni…"
                   : "Pár kedves szó az ifjú párnak…"
               }
               rows={4}
