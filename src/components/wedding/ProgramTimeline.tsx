@@ -120,11 +120,17 @@ export function ProgramTimeline() {
                 className="relative pl-20"
               >
                 <div
-                  className={`absolute left-0 top-0 flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 ${
+                  className={`absolute left-0 top-0 z-10 flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 ${
                     active
-                      ? "border-gold bg-forest-deep text-gold scale-110 shadow-[0_0_24px_oklch(0.72_0.11_75/0.35)]"
-                      : "border-sage/40 bg-forest-deep/60 text-sage/70"
+                      ? "border-gold scale-110 shadow-[0_0_24px_oklch(0.72_0.11_75/0.35)]"
+                      : "border-sage/50"
                   }`}
+                  style={{
+                    background: active
+                      ? "linear-gradient(165deg, oklch(0.30 0.06 155), oklch(0.18 0.045 158))"
+                      : "linear-gradient(165deg, oklch(0.26 0.055 158), oklch(0.18 0.045 158))",
+                    color: active ? "var(--gold)" : "oklch(0.78 0.04 155)",
+                  }}
                   aria-label={`${item.time} ${item.title}`}
                 >
                   <ProgramIcon name={item.icon} />
