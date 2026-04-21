@@ -103,9 +103,9 @@ export function ProgramTimeline() {
         </div>
 
         <ol className="mt-16 relative space-y-14">
-          {/* vertical line */}
+          {/* vertical line — sits behind the icons */}
           <span
-            className="absolute left-7 top-3 bottom-3 w-px bg-sage/30"
+            className="absolute left-7 top-3 bottom-3 w-px bg-sage/25 z-0"
             aria-hidden="true"
           />
 
