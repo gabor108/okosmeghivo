@@ -91,7 +91,7 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
             </h2>
             <p className="mt-4 text-muted-foreground leading-relaxed">
               {isYes
-                ? "Köszönjük, hogy velünk ünnepeltek ezen a különleges napon. A részleteket időben elküldjük — addig is, ha bármi kérdésetek van, keressetek minket bátran!"
+                ? "Köszönjük, hogy velünk ünnepeltek ezen a különleges napon."
                 : "Nagyon sajnáljuk, hogy nem tudtok eljönni — köszönjük, hogy szántatok időt a visszajelzésre. Gondolatban veletek leszünk a nagy napon, és reméljük, hamarosan találkozunk!"}
             </p>
             <div className="mt-8 max-w-[160px] mx-auto">
