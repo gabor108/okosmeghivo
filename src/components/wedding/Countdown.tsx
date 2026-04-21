@@ -32,8 +32,8 @@ export function Countdown() {
     <section className="px-6 py-20 bg-cream-deep">
       <div className="max-w-3xl mx-auto text-center">
         <p className="eyebrow text-sage">Visszaszámlálás</p>
-        <h2 className="mt-3 font-serif text-3xl md:text-4xl text-forest-deep">
-          Már csak ennyit kell várni
+        <h2 className="mt-3 font-serif text-3xl md:text-4xl text-forest-deep italic">
+          Már csak ennyi van a nagy napig
         </h2>
         <BotanicalDivider className="max-w-[140px] mx-auto mt-4" />
 

@@ -320,12 +320,13 @@ function ChoiceCard({
   label: string;
   tone: "primary" | "muted";
 }) {
+  const isPrimary = tone === "primary";
   const base =
-    "group relative rounded-2xl border p-5 text-center transition-all duration-300";
-  const selectedStyle =
-    tone === "primary"
-      ? "border-forest bg-forest text-primary-foreground shadow-[var(--shadow-soft)]"
-      : "border-forest/60 bg-sage-soft text-forest";
+    "group relative overflow-hidden rounded-2xl border p-5 text-center transition-all duration-300";
+
+  const selectedStyle = isPrimary
+    ? "border-forest text-cream shadow-[var(--shadow-soft)]"
+    : "border-sage bg-cream-deep text-forest-deep";
   const idle =
     "border-border bg-background/60 text-foreground hover:border-sage hover:bg-sage-soft/40";
 
@@ -335,8 +336,41 @@ function ChoiceCard({
       onClick={onClick}
       className={`${base} ${selected ? selectedStyle : idle}`}
       aria-pressed={selected}
+      style={
+        selected && isPrimary
+          ? { background: "var(--gradient-forest)" }
+          : undefined
+      }
     >
-      <p className="font-serif text-xl">{label}</p>
+      {/* Decorative icon */}
+      <div
+        className={`mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+          selected
+            ? isPrimary
+              ? "bg-cream/15 text-gold"
+              : "bg-forest/10 text-forest"
+            : "bg-sage-soft/50 text-sage"
+        }`}
+      >
+        {isPrimary ? (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 12c2-3 5-5 9-5s7 2 9 5c-2 3-5 5-9 5s-7-2-9-5z" />
+            <path d="M12 9v6M9 12h6" transform="rotate(45 12 12)" />
+          </svg>
+        )}
+      </div>
+      <p className="font-serif text-xl leading-tight">{label}</p>
+      <p
+        className={`mt-1 text-[0.7rem] tracking-wide uppercase ${
+          selected ? (isPrimary ? "text-cream/70" : "text-sage") : "text-muted-foreground"
+        }`}
+      >
+        {isPrimary ? "Ott leszünk" : "Nem tudunk jönni"}
+      </p>
     </button>
   );
 }

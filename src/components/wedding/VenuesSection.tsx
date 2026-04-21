@@ -37,47 +37,72 @@ export function VenuesSection() {
           </div>
         </div>
 
-        <div className="mt-14 space-y-6">
-          {venues.map((venue) => (
+        <div className="mt-14 grid gap-5 sm:grid-cols-1">
+          {venues.map((venue, idx) => (
             <article
               key={venue.name}
-              className="rounded-2xl bg-card px-6 py-10 text-center transition-transform hover:-translate-y-0.5"
+              className="group relative overflow-hidden rounded-3xl bg-card p-6 sm:p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl border border-sage-soft/60"
               style={{ boxShadow: "var(--shadow-card)" }}
             >
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sage-soft/60">
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-forest"
-                  aria-hidden="true"
-                >
-                  <path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13z" />
-                  <circle cx="12" cy="9" r="2.5" />
-                </svg>
-              </div>
+              {/* subtle gradient corner accent */}
+              <div
+                className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full opacity-60 blur-2xl transition-opacity duration-500 group-hover:opacity-90"
+                style={{
+                  background:
+                    "radial-gradient(circle, oklch(0.92 0.025 150 / 0.9), transparent 70%)",
+                }}
+                aria-hidden="true"
+              />
 
-              <h3 className="mt-5 eyebrow text-forest text-sm">
-                {venue.name}
-              </h3>
-              <p className="mt-3 font-serif text-xl text-foreground/85">
-                {venue.city}
-              </p>
+              <div className="relative flex items-center gap-5">
+                <div
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-cream"
+                  style={{ background: "var(--gradient-forest)" }}
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13z" />
+                    <circle cx="12" cy="9" r="2.5" />
+                  </svg>
+                </div>
+
+                <div className="flex-1 min-w-0 text-left">
+                  <p className="eyebrow text-sage text-[0.65rem]">
+                    0{idx + 1} · Helyszín
+                  </p>
+                  <h3 className="mt-1 font-serif text-2xl text-foreground leading-tight">
+                    {venue.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {venue.city}
+                  </p>
+                </div>
+              </div>
 
               <a
                 href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(venue.mapsQuery)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex items-center gap-2 text-xs tracking-[0.22em] uppercase font-medium text-forest border-b border-gold pb-1 hover:text-forest-deep hover:border-forest transition-colors"
+                className="relative mt-6 inline-flex w-full items-center justify-between gap-2 rounded-xl bg-sage-soft/50 px-5 py-3 text-sm font-medium text-forest-deep hover:bg-sage-soft transition-colors"
               >
-                Útvonaltervezés
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 17L17 7M9 7h8v8" />
+                <span className="inline-flex items-center gap-2">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18M3 12h18" />
+                  </svg>
+                  Útvonaltervezés
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </a>
             </article>
