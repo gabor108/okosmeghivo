@@ -105,45 +105,43 @@ export function WeddingHero({
             alt=""
           />
 
-          {/* Names inside the floral circle */}
+          {/* Names + date inside the floral circle */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="flex flex-col items-center text-center px-6 -translate-y-[6%] animate-in fade-in zoom-in-95 duration-1000">
+            <div className="flex flex-col items-center text-center px-6 -translate-y-[4%] animate-in fade-in zoom-in-95 duration-1000">
               {guestName && (
-                <p className="eyebrow mb-3 text-sage">Kedves {guestName}</p>
+                <p className="eyebrow mb-2 text-sage">Kedves {guestName}</p>
               )}
               <p className="font-serif text-xs sm:text-sm italic text-sage tracking-wide">
                 szeretettel várunk
               </p>
-              <h1 className="mt-3 font-serif leading-[0.9] text-forest-deep">
-                <span className="block text-[clamp(2.75rem,12vw,5.5rem)] font-medium">
+              <h1 className="mt-2 font-serif leading-[0.9] text-forest-deep">
+                <span className="block text-[clamp(2.5rem,11vw,5rem)] font-medium">
                   {brideName}
                 </span>
                 <span
                   className="block my-1 font-serif italic text-sage"
-                  style={{ fontSize: "clamp(1.5rem, 5.5vw, 2rem)" }}
+                  style={{ fontSize: "clamp(1.4rem, 5vw, 1.9rem)" }}
                 >
                   &amp;
                 </span>
-                <span className="block text-[clamp(2.75rem,12vw,5.5rem)] font-medium">
+                <span className="block text-[clamp(2.5rem,11vw,5rem)] font-medium">
                   {groomName}
                 </span>
               </h1>
+
+              {/* Date inside the wreath, below the names */}
+              <div className="mt-3 flex items-center gap-2 text-forest-deep">
+                <span className="h-px w-6 sm:w-10 bg-forest-deep/40" />
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-sage" aria-hidden="true">
+                  <path d="M12 3c1.5 2.5 4 3.5 4 6.5S13.5 15 12 15s-4-2.5-4-5.5S10.5 5.5 12 3z" fill="currentColor" opacity="0.7" />
+                </svg>
+                <span className="h-px w-6 sm:w-10 bg-forest-deep/40" />
+              </div>
+              <p className="mt-2 font-serif text-[clamp(0.85rem,3.2vw,1.2rem)] tracking-[0.2em] uppercase text-forest-deep">
+                {date}
+              </p>
             </div>
           </div>
-        </div>
-
-        {/* Date placed BELOW the cover so it doesn't overlap the wreath */}
-        <div className="mt-6 flex flex-col items-center gap-3 text-forest-deep">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-12 bg-forest-deep/40" />
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-sage" aria-hidden="true">
-              <path d="M12 3c1.5 2.5 4 3.5 4 6.5S13.5 15 12 15s-4-2.5-4-5.5S10.5 5.5 12 3z" fill="currentColor" opacity="0.7" />
-            </svg>
-            <span className="h-px w-12 bg-forest-deep/40" />
-          </div>
-          <p className="font-serif text-[clamp(1.1rem,4vw,1.6rem)] tracking-[0.2em] uppercase">
-            {date}
-          </p>
         </div>
 
         {/* Scroll cue */}
