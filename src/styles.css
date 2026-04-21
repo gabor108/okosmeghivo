@@ -215,4 +215,26 @@
   .animate-petal-1 { animation: petal-fall-1 14s linear infinite; }
   .animate-petal-2 { animation: petal-fall-2 18s linear infinite; }
   .animate-petal-sway { animation: petal-sway 4s ease-in-out infinite; transform-origin: top center; }
+
+  /* Individual sprig animations — each flower stem moves on its own */
+  @keyframes sprig-sway-a {
+    0%, 100% { transform: rotate(-6deg) translateY(0); }
+    50%      { transform: rotate(6deg)  translateY(-6px); }
+  }
+  @keyframes sprig-sway-b {
+    0%, 100% { transform: rotate(8deg)  translate(0, 0); }
+    50%      { transform: rotate(-4deg) translate(4px, -4px); }
+  }
+  @keyframes sprig-sway-c {
+    0%, 100% { transform: rotate(-3deg) translateY(0) scale(1); }
+    50%      { transform: rotate(5deg)  translateY(-8px) scale(1.03); }
+  }
+  @keyframes sprig-spin-slow {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .animate-sprig-a { animation: sprig-sway-a 7s ease-in-out infinite;  transform-origin: bottom center; }
+  .animate-sprig-b { animation: sprig-sway-b 9s ease-in-out infinite;  transform-origin: bottom right; }
+  .animate-sprig-c { animation: sprig-sway-c 11s ease-in-out infinite; transform-origin: bottom left; }
+  .animate-sprig-spin { animation: sprig-spin-slow 30s linear infinite; transform-origin: center; }
 }
