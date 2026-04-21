@@ -42,6 +42,12 @@ export const Route = createRootRoute({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Réka & Tibi — Esküvői meghívó" },
+      { name: "description", content: "Wedding Invitation Studio allows users to create and customize digital wedding invitations with RSVP functionality." },
+      { property: "og:description", content: "Wedding Invitation Studio allows users to create and customize digital wedding invitations with RSVP functionality." },
+      { name: "twitter:description", content: "Wedding Invitation Studio allows users to create and customize digital wedding invitations with RSVP functionality." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/90667812-8100-4230-a7e5-61ab16ae9593/id-preview-f0231639--274ddeb7-6390-4bf3-a6a8-75da7074da4d.lovable.app-1776789384512.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/90667812-8100-4230-a7e5-61ab16ae9593/id-preview-f0231639--274ddeb7-6390-4bf3-a6a8-75da7074da4d.lovable.app-1776789384512.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
