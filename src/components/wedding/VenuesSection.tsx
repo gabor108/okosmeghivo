@@ -26,10 +26,10 @@ const venues: Venue[] = [
 
 export function VenuesSection() {
   return (
-    <section className="px-6 py-24">
-      <div className="max-w-2xl mx-auto">
+    <section className="px-5 sm:px-6 py-20 sm:py-24">
+      <div className="max-w-2xl lg:max-w-6xl mx-auto">
         <div className="text-center">
-          <h2 className="font-serif text-5xl sm:text-6xl text-foreground italic">
+          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl text-foreground italic">
             Helyszínek
           </h2>
           <div className="mt-8 max-w-[160px] mx-auto">
@@ -37,7 +37,7 @@ export function VenuesSection() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-1">
+        <div className="mt-12 sm:mt-14 grid gap-5 sm:grid-cols-1 lg:grid-cols-3 lg:gap-6">
           {venues.map((venue, idx) => (
             <article
               key={venue.name}

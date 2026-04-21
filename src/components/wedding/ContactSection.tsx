@@ -8,7 +8,7 @@ const CONTACTS = [
 
 export function ContactSection() {
   return (
-    <section className="px-6 py-20">
+    <section className="px-5 sm:px-6 py-20 lg:py-24">
       <div className="max-w-3xl mx-auto text-center">
         <p className="eyebrow text-sage">Elérhetőségeink</p>
         <h2 className="mt-3 font-serif text-3xl md:text-4xl text-forest-deep italic">

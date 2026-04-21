@@ -110,10 +110,10 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
   }
 
   return (
-    <section id="rsvp" className="px-6 py-24">
-      <div className="max-w-xl mx-auto">
+    <section id="rsvp" className="px-5 sm:px-6 py-20 sm:py-24">
+      <div className="max-w-xl lg:max-w-2xl mx-auto">
         <div className="text-center">
-          <h2 className="font-serif text-5xl sm:text-6xl text-foreground italic">
+          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl text-foreground italic">
             Visszajelzés
           </h2>
           <div className="mt-8 max-w-[160px] mx-auto">

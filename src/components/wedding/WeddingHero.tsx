@@ -68,9 +68,9 @@ export function WeddingHero({
       {/* Drifting petals around the hero */}
       <FloatingPetals />
 
-      <div className="relative mx-auto max-w-[680px] px-3 pt-4 sm:pt-8">
+      <div className="relative mx-auto max-w-[680px] lg:max-w-[760px] px-3 sm:px-4 pt-4 sm:pt-8 lg:pt-12">
         {/* Cover artwork with names centered in the floral wreath */}
-        <div className="relative aspect-[4/5] sm:aspect-[9/13] w-full">
+        <div className="relative aspect-[4/5] sm:aspect-[9/13] lg:aspect-[4/5] w-full">
           <img
             src={cover}
             alt="Virágkoszorú Réka és Tibi esküvői meghívóján"

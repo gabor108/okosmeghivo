@@ -51,14 +51,22 @@ export function ProgramTimeline() {
   const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
 
   useEffect(() => {
+    const isHorizontal = () =>
+      typeof window !== "undefined" && window.innerWidth >= 1024;
+
     const handleScroll = () => {
-      const anchor = window.innerHeight * 0.45;
+      const horizontal = isHorizontal();
+      const anchor = horizontal
+        ? window.innerWidth * 0.5
+        : window.innerHeight * 0.45;
       let bestIdx = 0;
       let bestDist = Infinity;
       itemRefs.current.forEach((el, i) => {
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        const center = rect.top + rect.height / 2;
+        const center = horizontal
+          ? rect.left + rect.width / 2
+          : rect.top + rect.height / 2;
         const dist = Math.abs(center - anchor);
         if (dist < bestDist) {
           bestDist = dist;
@@ -78,7 +86,7 @@ export function ProgramTimeline() {
 
   return (
     <section
-      className="relative py-24 sm:py-32 overflow-hidden"
+      className="relative py-20 sm:py-28 lg:py-32 overflow-hidden"
       style={{
         background:
           "linear-gradient(165deg, oklch(0.32 0.06 155), oklch(0.22 0.05 158) 60%, oklch(0.18 0.045 158))",
@@ -94,15 +102,16 @@ export function ProgramTimeline() {
         aria-hidden="true"
       />
 
-      <div className="relative px-6 max-w-2xl mx-auto">
+      <div className="relative px-5 sm:px-6 max-w-2xl lg:max-w-7xl mx-auto">
         <div className="text-center">
           <p className="eyebrow text-sage">A nagy nap</p>
-          <h2 className="font-serif text-5xl sm:text-6xl mt-3 text-cream italic">
+          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl mt-3 text-cream italic">
             Programja
           </h2>
         </div>
 
-        <ol className="mt-16 relative space-y-14">
+        {/* ============== MOBILE / TABLET — vertical timeline ============== */}
+        <ol className="mt-14 sm:mt-16 relative space-y-12 sm:space-y-14 lg:hidden">
           {/* vertical line — sits behind the icons */}
           <span
             className="absolute left-7 top-3 bottom-3 w-px bg-sage/25 z-0"
@@ -159,6 +168,72 @@ export function ProgramTimeline() {
                     {item.title}
                   </p>
                   <p className="mt-3 text-cream/70 leading-relaxed max-w-sm">
+                    {item.description}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* ============== DESKTOP — horizontal timeline ============== */}
+        <ol className="hidden lg:grid mt-20 relative grid-cols-6 gap-6">
+          {/* horizontal line — sits behind the icons */}
+          <span
+            className="absolute left-8 right-8 top-7 h-px bg-sage/25 z-0"
+            aria-hidden="true"
+          />
+
+          {program.map((item, i) => {
+            const active = i === activeIndex;
+            return (
+              <li
+                key={i}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                className="relative flex flex-col items-center text-center px-2"
+              >
+                <div
+                  className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 ${
+                    active
+                      ? "border-gold scale-110 shadow-[0_0_24px_oklch(0.72_0.11_75/0.35)]"
+                      : "border-sage/50"
+                  }`}
+                  style={{
+                    background: active
+                      ? "linear-gradient(165deg, oklch(0.30 0.06 155), oklch(0.18 0.045 158))"
+                      : "linear-gradient(165deg, oklch(0.26 0.055 158), oklch(0.18 0.045 158))",
+                    color: active ? "var(--gold)" : "oklch(0.78 0.04 155)",
+                  }}
+                  aria-label={`${item.time} ${item.title}`}
+                >
+                  <ProgramIcon name={item.icon} />
+                  {active && (
+                    <span className="absolute inset-0 rounded-full border border-gold/40 animate-ping" />
+                  )}
+                </div>
+
+                <div
+                  className={`mt-6 transition-all duration-500 ${
+                    active ? "opacity-100" : "opacity-70"
+                  }`}
+                >
+                  <p
+                    className={`font-serif text-3xl xl:text-4xl tabular-nums transition-colors ${
+                      active ? "text-cream" : "text-cream/85"
+                    }`}
+                  >
+                    {item.time}
+                  </p>
+                  <p
+                    className={`mt-1 eyebrow transition-colors ${
+                      active ? "text-gold" : "text-sage"
+                    }`}
+                  >
+                    {item.title}
+                  </p>
+                  <p className="mt-3 text-sm text-cream/70 leading-relaxed">
                     {item.description}
                   </p>
                 </div>

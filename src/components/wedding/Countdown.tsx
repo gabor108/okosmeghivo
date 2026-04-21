@@ -29,24 +29,24 @@ export function Countdown() {
   ];
 
   return (
-    <section className="px-6 py-20 bg-cream-deep">
-      <div className="max-w-3xl mx-auto text-center">
+    <section className="px-5 sm:px-6 py-20 lg:py-24 bg-cream-deep">
+      <div className="max-w-3xl lg:max-w-4xl mx-auto text-center">
         <p className="eyebrow text-sage">Visszaszámlálás</p>
-        <h2 className="mt-3 font-serif text-3xl md:text-4xl text-forest-deep italic">
+        <h2 className="mt-3 font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-forest-deep italic">
           Már csak ennyi van a nagy napig
         </h2>
         <BotanicalDivider className="max-w-[140px] mx-auto mt-4" />
 
-        <div className="mt-10 grid grid-cols-4 gap-3 md:gap-6">
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
           {items.map((it) => (
             <div
               key={it.label}
-              className="rounded-2xl bg-card border border-sage-soft py-6 px-2 shadow-sm"
+              className="rounded-2xl bg-card border border-sage-soft py-5 sm:py-6 lg:py-8 px-2 shadow-sm"
             >
-              <div className="font-serif text-3xl md:text-5xl text-forest-deep tabular-nums">
+              <div className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-forest-deep tabular-nums">
                 {it.value.toString().padStart(2, "0")}
               </div>
-              <div className="mt-2 text-xs md:text-sm uppercase tracking-widest text-sage">
+              <div className="mt-2 text-[0.65rem] sm:text-xs md:text-sm uppercase tracking-widest text-sage">
                 {it.label}
               </div>
             </div>
