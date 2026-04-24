@@ -54,35 +54,31 @@ function Index() {
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get("v") ?? undefined;
     const isAdmin = localStorage.getItem("isAdmin") === "true";
+
+    // No guest token and not admin → send to login
+    if (!v && !isAdmin) {
+      window.location.replace("/login");
+      return;
+    }
+
     setGuestName(v);
+    // Envelope intro only for guests (not admins)
     setShowEnvelope(!!v && !isAdmin);
     setReady(true);
-  }, []);
 
-  useEffect(() => {
-    // Auth check fallback (beforeLoad handles the main redirect)
-    if (typeof window !== "undefined") {
-      const isAdmin = localStorage.getItem("isAdmin") === "true";
-      if (!guestName && !isAdmin) {
-        window.location.replace("/login");
-        return;
-      }
-    }
+    // Reset scroll on load
+    window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
 
-    // Force scroll to top on reload
-    if (typeof window !== "undefined") {
-      window.history.scrollRestoration = "manual";
-      window.scrollTo(0, 0);
-    }
-
-    if (guestName && typeof window !== "undefined") {
+    // Log visit for the matching guest
+    if (v) {
       try {
         const STORAGE_KEY = "wedding_guests";
         const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
         let changed = false;
 
         const updated = stored.map((g: any) => {
-          if (g.name.toLowerCase() === guestName.toLowerCase()) {
+          if (g.name.toLowerCase() === v.toLowerCase()) {
             changed = true;
             return {
               ...g,
@@ -96,7 +92,6 @@ function Index() {
 
         if (changed) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-          // Sync visit to cloud
           try {
             fetch("/api/guests.php", {
               method: "POST",
@@ -111,7 +106,7 @@ function Index() {
         console.error("Failed to log visit:", e);
       }
     }
-  }, [guestName]);
+  }, []);
 
   // Prevent SSR/CSR mismatch — render nothing until client-side state is ready
   if (!ready) return null;
