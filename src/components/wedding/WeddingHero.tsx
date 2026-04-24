@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import cover from "@/assets/wedding-cover.jpg";
 
 interface WeddingHeroProps {
@@ -9,14 +9,45 @@ interface WeddingHeroProps {
   location: string;
 }
 
-// No floating petals needed anymore
-
 export function WeddingHero({
   brideName,
   groomName,
   date,
 }: WeddingHeroProps) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  // Rendered image rect (relative to its parent container) so we can
+  // overlay the names exactly on the wreath's inner circle.
+  const [imgBox, setImgBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+
+  // Recompute the rendered box of the cover image whenever it loads or resizes.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const measure = () => {
+      const img = imgRef.current;
+      if (!img) return;
+      const parent = img.parentElement;
+      if (!parent) return;
+      const ir = img.getBoundingClientRect();
+      const pr = parent.getBoundingClientRect();
+      setImgBox({
+        left: ir.left - pr.left,
+        top: ir.top - pr.top,
+        width: ir.width,
+        height: ir.height,
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (imgRef.current) ro.observe(imgRef.current);
+    window.addEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+    };
+  }, []);
 
   useEffect(() => {
     const handleMove = (e: MouseEvent) => {
@@ -27,8 +58,7 @@ export function WeddingHero({
 
     const handleOrientation = (e: DeviceOrientationEvent) => {
       if (e.beta && e.gamma) {
-        // beta: -180 to 180 (front/back), gamma: -90 to 90 (left/right)
-        const x = (e.gamma / 45) * 15; 
+        const x = (e.gamma / 45) * 15;
         const y = ((e.beta - 45) / 45) * 15;
         setTilt({ x, y });
       }
@@ -45,6 +75,15 @@ export function WeddingHero({
     };
   }, []);
 
+  // Inner circle of the floral wreath, expressed as a fraction of the image.
+  // The wreath sits near the center; the empty inner circle is ~58% of the image width.
+  const WREATH_CENTER_Y = 0.50; // vertical center of wreath inside the image
+  const WREATH_INNER_FRACTION = 0.58; // diameter as fraction of image width
+
+  const innerDiameter = imgBox ? imgBox.width * WREATH_INNER_FRACTION : 0;
+  const innerLeft = imgBox ? imgBox.left + (imgBox.width - innerDiameter) / 2 : 0;
+  const innerTop = imgBox ? imgBox.top + imgBox.height * WREATH_CENTER_Y - innerDiameter / 2 : 0;
+
   return (
     <header className="relative h-[100dvh] w-full overflow-hidden bg-cream flex flex-col justify-between">
       {/* Dynamic blurred background to fill any gaps */}
@@ -57,66 +96,119 @@ export function WeddingHero({
       </div>
 
       <div className="relative z-10 w-full h-full flex flex-col">
-        {/* Main interactive area */}
         <div className="relative w-full flex-1 flex flex-col items-center justify-center px-4">
-          {/* Pulsing and tilting container for the cover */}
-          <div 
+          <div
             className="relative w-full h-full flex items-center justify-center overflow-hidden animate-hero-float"
-            style={{ 
+            style={{
               transform: `translate3d(${tilt.x}px, ${tilt.y}px, 0)`,
-              transition: "transform 0.2s ease-out"
+              transition: "transform 0.2s ease-out",
             }}
           >
             <img
+              ref={imgRef}
               src={cover}
               alt="Virágkoszorú Réka és Tibi esküvői meghívóján"
+              onLoad={() => {
+                // trigger a measure once the natural size is known
+                const img = imgRef.current;
+                if (!img) return;
+                const parent = img.parentElement;
+                if (!parent) return;
+                const ir = img.getBoundingClientRect();
+                const pr = parent.getBoundingClientRect();
+                setImgBox({
+                  left: ir.left - pr.left,
+                  top: ir.top - pr.top,
+                  width: ir.width,
+                  height: ir.height,
+                });
+              }}
               className="max-w-full max-h-[85vh] w-auto h-auto object-contain animate-blur-in rounded-[2.5rem] shadow-sm"
               style={{
                 filter: "blur(40px)",
-                opacity: 0
+                opacity: 0,
               }}
             />
 
-            {/* Names + date inside the floral circle */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div 
-              className="flex flex-col items-center text-center px-6 -translate-y-[6%] sm:-translate-y-[4%] animate-in fade-in zoom-in-95 fill-mode-both"
-              style={{ animationDuration: "1200ms", animationDelay: "800ms" }}
-            >
-                <h1 className="mt-2 font-serif leading-[0.9] text-forest-deep">
-                  <span className="block text-[clamp(2.5rem,11vw,5rem)] font-medium">
+            {/* Names + date — absolutely positioned to fit inside the wreath's inner circle */}
+            {imgBox && (
+              <div
+                className="absolute pointer-events-none animate-in fade-in zoom-in-95 fill-mode-both"
+                style={{
+                  left: `${innerLeft}px`,
+                  top: `${innerTop}px`,
+                  width: `${innerDiameter}px`,
+                  height: `${innerDiameter}px`,
+                  animationDuration: "1200ms",
+                  animationDelay: "800ms",
+                }}
+              >
+                <div className="w-full h-full flex flex-col items-center justify-center text-center text-forest-deep">
+                  <h1
+                    className="font-serif font-medium leading-[0.9]"
+                    style={{ fontSize: `${innerDiameter * 0.22}px` }}
+                  >
                     {brideName}
-                  </span>
+                  </h1>
                   <span
-                    className="block my-1 font-serif italic text-sage"
-                    style={{ fontSize: "clamp(1.4rem, 5vw, 1.9rem)" }}
+                    className="font-serif italic text-sage my-1"
+                    style={{ fontSize: `${innerDiameter * 0.10}px` }}
                   >
                     &amp;
                   </span>
-                  <span className="block text-[clamp(2.5rem,11vw,5rem)] font-medium">
+                  <h1
+                    className="font-serif font-medium leading-[0.9]"
+                    style={{ fontSize: `${innerDiameter * 0.22}px` }}
+                  >
                     {groomName}
-                  </span>
-                </h1>
+                  </h1>
 
-                {/* Date inside the wreath, below the names */}
-                <div className="mt-3 flex items-center gap-2 text-forest-deep">
-                  <span className="h-px w-6 sm:w-10 bg-forest-deep/40" />
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="text-sage" aria-hidden="true">
-                    <path d="M12 3c1.5 2.5 4 3.5 4 6.5S13.5 15 12 15s-4-2.5-4-5.5S10.5 5.5 12 3z" fill="currentColor" opacity="0.7" />
-                  </svg>
-                  <span className="h-px w-6 sm:w-10 bg-forest-deep/40" />
+                  {/* Date row inside the wreath */}
+                  <div
+                    className="mt-2 flex items-center gap-2"
+                    style={{ fontSize: `${innerDiameter * 0.055}px` }}
+                  >
+                    <span
+                      className="bg-forest-deep/40"
+                      style={{ height: "1px", width: `${innerDiameter * 0.10}px` }}
+                    />
+                    <svg
+                      width={innerDiameter * 0.05}
+                      height={innerDiameter * 0.05}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="text-sage"
+                      aria-hidden
+                    >
+                      <path
+                        d="M12 3c1.5 2.5 4 3.5 4 6.5S13.5 15 12 15s-4-2.5-4-5.5S10.5 5.5 12 3z"
+                        fill="currentColor"
+                        opacity="0.7"
+                      />
+                    </svg>
+                    <span
+                      className="bg-forest-deep/40"
+                      style={{ height: "1px", width: `${innerDiameter * 0.10}px` }}
+                    />
+                  </div>
+                  <p
+                    className="mt-2 font-serif uppercase"
+                    style={{
+                      fontSize: `${innerDiameter * 0.06}px`,
+                      letterSpacing: "0.2em",
+                    }}
+                  >
+                    {date}
+                  </p>
                 </div>
-                <p className="mt-2 font-serif text-[clamp(0.85rem,3.2vw,1.2rem)] tracking-[0.2em] uppercase text-forest-deep">
-                  {date}
-                </p>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Fixed scroll arrow on top layer */}
+        {/* Fixed scroll arrow */}
         <div className="absolute bottom-10 left-0 right-0 flex justify-center z-50">
-          <button 
+          <button
             onClick={() => {
               const next = document.getElementById("welcome-section");
               next?.scrollIntoView({ behavior: "smooth" });

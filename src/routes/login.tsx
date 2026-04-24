@@ -20,12 +20,16 @@ function LoginPage() {
   const [val, setVal] = useState("");
   const [error, setError] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const inputRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && localStorage.getItem("isAdmin") === "true") {
+    if (typeof window === "undefined") return;
+    if (localStorage.getItem("isAdmin") === "true") {
       navigate({ to: "/admin" });
+      return;
     }
+    setAuthChecked(true);
   }, [navigate]);
 
   const handleLogin = () => {
@@ -45,6 +49,9 @@ function LoginPage() {
       handleLogin();
     }
   };
+
+  // Don't flash login form while we redirect logged-in admins
+  if (!authChecked) return null;
 
   return (
     <main
