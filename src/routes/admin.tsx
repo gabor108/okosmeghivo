@@ -71,11 +71,12 @@ function AdminPage() {
         if (Array.isArray(cloudData) && cloudData.length > 0) {
           setGuests(cloudData);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
-          setIsRefreshing(false);
+          // Keep spinner visible briefly so the user sees feedback
+          setTimeout(() => setIsRefreshing(false), 500);
           return;
         }
       }
-      
+
       // 2. Fallback to localStorage if server fails or is empty
       const stored: Guest[] = JSON.parse(
         localStorage.getItem(STORAGE_KEY) || "[]",
