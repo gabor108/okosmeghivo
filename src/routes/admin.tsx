@@ -615,7 +615,7 @@ function StatCard({ icon, value, label, sub, tone }: { icon: React.ReactNode; va
   };
   const s = styles[tone] || styles.forest;
   return (
-    <div className="rounded-3xl bg-card border border-sage-soft/60 p-5 transition-all hover:-translate-y-1 shadow-sm">
+    <div className="rounded-3xl bg-card border border-sage-soft/60 p-5 transition-transform duration-200 hover:-translate-y-1 shadow-sm">
       <div className="h-11 w-11 rounded-2xl flex items-center justify-center" style={{ background: s.bg, color: s.fg }}>{icon}</div>
       <div className="mt-4 font-serif text-4xl text-forest-deep tabular-nums">{value}</div>
       <div className="mt-0.5 eyebrow text-[0.65rem]">{label}</div>
@@ -629,7 +629,7 @@ function Bar({ label, value, total, color }: { label: string; value: number; tot
   return (
     <div>
       <div className="flex justify-between items-baseline mb-1.5"><span className="eyebrow text-[0.65rem]">{label}</span><span className="text-sm font-medium">{value} fő</span></div>
-      <div className="h-2 w-full rounded-full bg-sage-soft/40 overflow-hidden"><div className="h-full rounded-full transition-all duration-1000" style={{ width: `${pct}%`, background: color }} /></div>
+      <div className="h-2 w-full rounded-full bg-sage-soft/40 overflow-hidden"><div className="h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${pct}%`, background: color }} /></div>
     </div>
   );
 }
