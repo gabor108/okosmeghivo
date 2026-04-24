@@ -113,11 +113,8 @@ function Index() {
     }
   }, [guestName]);
 
-  // Prevent flash of content if redirecting
-  if (typeof window !== "undefined") {
-    const isAdmin = localStorage.getItem("isAdmin") === "true";
-    if (!guestName && !isAdmin) return null;
-  }
+  // Prevent SSR/CSR mismatch — render nothing until client-side state is ready
+  if (!ready) return null;
 
   return (
     <main className="relative">
