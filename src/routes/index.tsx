@@ -47,15 +47,17 @@ const WEDDING = {
 };
 
 function Index() {
-  // Personal guest name from URL slug (e.g. /?v=Kovacs%20csalad)
-  const guestName =
-    typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("v") ?? undefined
-      : undefined;
+  const [guestName, setGuestName] = useState<string | undefined>(undefined);
+  const [showEnvelope, setShowEnvelope] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  // Envelope intro state — only show for guests (not admins)
-  const isAdmin = typeof window !== "undefined" && localStorage.getItem("isAdmin") === "true";
-  const [showEnvelope, setShowEnvelope] = useState(!!guestName && !isAdmin);
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("v") ?? undefined;
+    const isAdmin = localStorage.getItem("isAdmin") === "true";
+    setGuestName(v);
+    setShowEnvelope(!!v && !isAdmin);
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     // Auth check fallback (beforeLoad handles the main redirect)
