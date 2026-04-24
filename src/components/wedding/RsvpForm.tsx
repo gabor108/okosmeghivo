@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
+import { X } from "lucide-react";
 import { BotanicalDivider } from "./BotanicalDivider";
 
 const rsvpSchema = z.object({
   guestName: z.string().trim().min(1, "Kérjük add meg a neved.").max(120),
   attending: z.enum(["yes", "no"]),
-  totalGuests: z.number().int().min(1).max(10),
-  children: z.number().int().min(0).max(10),
+  totalGuests: z.number().int().min(0).max(8),
+  children: z.number().int().min(0).max(8),
   needsLodging: z.boolean(),
   message: z.string().trim().max(500).optional(),
 });
@@ -25,6 +26,28 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Initialize from central guest list if available
+  useEffect(() => {
+    if (!guestName) return;
+    try {
+      const storedGuests = JSON.parse(localStorage.getItem("wedding_guests") || "[]");
+      const guest = storedGuests.find((g: any) => g.name.toLowerCase() === guestName.toLowerCase());
+      if (guest && guest.rsvpStatus !== null) {
+        setAttending(guest.rsvpStatus ? "yes" : "no");
+        // Convert combined guestCount back to separate adults count for the form
+        const adultCount = Math.max(0, (guest.guestCount || 0) - (guest.kids0to3 || 0));
+        setTotalGuests(adultCount);
+        setChildren(guest.kids0to3 || 0);
+        setNeedsLodging(guest.needsLodging || false);
+        setMessage(guest.additionalNotes || "");
+        // Auto-show success screen if they already responded
+        setSubmitted(true);
+      }
+    } catch (e) {
+      console.error("Failed to load pre-filled RSVP:", e);
+    }
+  }, [guestName]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -37,7 +60,7 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
     const result = rsvpSchema.safeParse({
       guestName,
       attending,
-      totalGuests: attending === "yes" ? totalGuests : 0,
+      totalGuests: attending === "yes" ? (totalGuests + children) : 0,
       children: attending === "yes" ? children : 0,
       needsLodging: attending === "yes" ? needsLodging : false,
       message: message.trim() || undefined,
@@ -49,6 +72,44 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
     }
 
     try {
+      // 1. Sync with the main guest list for the admin dashboard
+      const storedGuests = JSON.parse(localStorage.getItem("wedding_guests") || "[]");
+      const updatedGuests = storedGuests.map((g: any) => {
+        // Try to match by name (case-insensitive)
+        if (g.name.toLowerCase() === guestName.toLowerCase()) {
+          return {
+            ...g,
+            rsvpStatus: attending === "yes",
+            guestCount: result.data.totalGuests, // This is combined: adults + children
+            kids0to3: result.data.children,
+            additionalNotes: result.data.message || "",
+            needsLodging: result.data.needsLodging,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return g;
+      });
+      
+      // If the guest wasn't found in the pre-defined list, we still track them
+      const guestExists = storedGuests.some((g: any) => g.name.toLowerCase() === guestName.toLowerCase());
+      if (!guestExists) {
+        updatedGuests.push({
+          id: Date.now().toString(),
+          name: guestName,
+          hasOpened: true,
+          openTime: new Date().toISOString(),
+          rsvpStatus: attending === "yes",
+          guestCount: result.data.totalGuests,
+          kids0to3: result.data.children,
+          additionalNotes: result.data.message || "",
+          needsLodging: result.data.needsLodging,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+
+      localStorage.setItem("wedding_guests", JSON.stringify(updatedGuests));
+      
+      // Also save to draft for the user's session
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({ ...result.data, savedAt: Date.now() }),
@@ -56,70 +117,84 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
     } catch {
       /* localStorage may be disabled */
     }
+    
     setSubmitted(true);
+    
+    // Smooth scroll to the success message with a slight delay
+    // Using a more controlled scroll to avoid jumping in short views
+    setTimeout(() => {
+      const element = document.getElementById("rsvp-success");
+      if (element) {
+        const offset = 100; // Account for header
+        const bodyRect = document.body.getBoundingClientRect().top;
+        const elementRect = element.getBoundingClientRect().top;
+        const elementPosition = elementRect - bodyRect;
+        const offsetPosition = elementPosition - offset;
+
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: "smooth"
+        });
+      }
+    }, 150);
   };
 
-  if (submitted) {
-    const isYes = attending === "yes";
-    return (
-      <section className="px-6 py-24">
-        <div className="max-w-xl mx-auto text-center">
+  return (
+    <section id="rsvp" className="px-5 sm:px-6 py-20 sm:py-24 scroll-mt-20">
+      <div className="max-w-xl lg:max-w-2xl mx-auto min-h-[400px]">
+        {submitted ? (
           <div
-            className="rounded-3xl bg-card p-12 animate-in fade-in zoom-in-95 duration-700"
+            id="rsvp-success"
+            className="rounded-3xl bg-card p-8 sm:p-12 text-center animate-in fade-in zoom-in duration-700 ease-out fill-mode-both flex flex-col items-center justify-center min-h-[300px]"
             style={{ boxShadow: "var(--shadow-card)" }}
           >
             <div
-              className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full ${
-                isYes ? "bg-sage-soft" : "bg-muted"
+              className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full scale-110 shadow-inner ${
+                attending === "yes" ? "bg-sage-soft text-forest" : "bg-muted text-muted-foreground"
               }`}
             >
-              {isYes ? (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-forest">
+              {attending === "yes" ? (
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="animate-in zoom-in duration-500 delay-300">
                   <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               ) : (
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-forest">
-                  <path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <X className="h-8 w-8" />
               )}
             </div>
-            <p className="eyebrow">
-              {isYes ? "Köszönjük a visszajelzést" : "Köszönjük, hogy jeleztétek"}
+            <p className="eyebrow tracking-widest opacity-70">
+              {attending === "yes" ? "Köszönjük a visszajelzést" : "Köszönjük a választ"}
             </p>
-            <h2 className="font-serif text-4xl mt-3 text-foreground italic">
-              {isYes ? "Alig várjuk, hogy találkozzunk!" : "Nagyon fogtok hiányozni"}
+            <h2 className="font-serif text-3xl sm:text-4xl mt-3 text-forest-deep italic leading-tight">
+              {attending === "yes" ? "Alig várjuk a találkozást!" : "Sajnáljuk, hogy nem tudtok jönni.."}
             </h2>
-            <p className="mt-4 text-muted-foreground leading-relaxed">
-              {isYes
-                ? "Köszönjük, hogy velünk ünnepeltek ezen a különleges napon."
-                : "Nagyon sajnáljuk, hogy nem tudtok eljönni — köszönjük, hogy szántatok időt a visszajelzésre. Gondolatban veletek leszünk a nagy napon, és reméljük, hamarosan találkozunk!"}
+            <p className="mt-4 text-muted-foreground leading-relaxed max-w-sm">
+              {attending === "yes"
+                ? "Minden beküldött adatot rögzítettünk. Várunk titeket szeretettel!"
+                : "A nagy napon majd gondolunk rátok, köszönjük a visszajelzést.."}
             </p>
-            <div className="mt-8 max-w-[160px] mx-auto">
+            <div className="mt-8 w-32 opacity-40">
               <BotanicalDivider />
             </div>
             <button
-              onClick={() => setSubmitted(false)}
-              className="mt-6 text-sm text-sage hover:text-forest underline underline-offset-4 transition-colors"
+              onClick={() => {
+                setSubmitted(false);
+                setTimeout(() => {
+                  document.getElementById("rsvp")?.scrollIntoView({ behavior: "smooth" });
+                }, 10);
+              }}
+              className="mt-8 text-sm text-sage hover:text-forest underline underline-offset-4 transition-colors"
             >
               Módosítom a választ
             </button>
           </div>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section id="rsvp" className="px-5 sm:px-6 py-20 sm:py-24">
-      <div className="max-w-xl lg:max-w-2xl mx-auto">
-        <div className="text-center">
-          <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl text-foreground italic">
-            Visszajelzés
-          </h2>
-          <div className="mt-8 max-w-[160px] mx-auto">
-            <BotanicalDivider />
-          </div>
-        </div>
+        ) : (
+          <>
+            <div className="text-center">
+              <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl text-foreground italic">
+                Visszajelzés
+              </h2>
+              <BotanicalDivider className="max-w-[140px] mx-auto mt-5" />
+            </div>
 
         <p className="mt-10 text-foreground/80 leading-relaxed text-center">
           Jogosítványotok megóvása érdekében a tanyán szobák is foglalhatók.
@@ -184,13 +259,13 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
               <ChoiceCard
                 selected={attending === "yes"}
                 onClick={() => setAttending("yes")}
-                label="Örömmel jövünk"
+                label="Ott leszünk"
                 tone="primary"
               />
               <ChoiceCard
                 selected={attending === "no"}
                 onClick={() => setAttending("no")}
-                label="Sajnos nem"
+                label="Nem tudunk jönni"
                 tone="muted"
               />
             </div>
@@ -201,33 +276,33 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
             <div className="space-y-5 animate-in fade-in slide-in-from-top-2 duration-500">
               <div>
                 <label className="eyebrow mb-3 block" htmlFor="total-guests">
-                  Hány fő részvételére számítsunk?
+                  Felnőttek száma
                 </label>
                 <SelectDropdown
                   id="total-guests"
                   value={totalGuests}
-                  onChange={(v) => {
-                    setTotalGuests(v);
-                    if (children > v) setChildren(v);
-                  }}
-                  options={Array.from({ length: 10 }, (_, i) => ({
-                    value: i + 1,
-                    label: `${i + 1} fő`,
+                  onChange={setTotalGuests}
+                  options={Array.from({ length: 9 }, (_, i) => ({
+                    value: i,
+                    label: i === 0 ? "0 felnőtt" : `${i} felnőtt`,
                   }))}
                 />
               </div>
 
               <div>
                 <label className="eyebrow mb-3 block" htmlFor="children-count">
-                  Ebből gyermek 0–2 év
+                  Gyermekek száma (0–2 év)
                 </label>
                 <SelectDropdown
                   id="children-count"
                   value={children}
                   onChange={setChildren}
                   options={Array.from(
-                    { length: Math.max(totalGuests + 1, 5) },
-                    (_, i) => ({ value: i, label: String(i) }),
+                    { length: 7 },
+                    (_, i) => ({ 
+                      value: i, 
+                      label: i === 0 ? "0 gyermek" : `${i} gyermek` 
+                    }),
                   )}
                 />
               </div>
@@ -293,17 +368,19 @@ export function RsvpForm({ guestName: initialGuest }: { guestName?: string }) {
             <p className="text-sm text-destructive text-center">{error}</p>
           )}
 
-          <button
-            type="submit"
-            className="w-full rounded-xl py-4 font-medium text-primary-foreground transition-all hover:brightness-110 active:scale-[0.99]"
-            style={{
-              background: "var(--gradient-forest)",
-              boxShadow: "var(--shadow-soft)",
-            }}
-          >
-            Visszajelzés elküldése
-          </button>
-        </form>
+            <button
+              type="submit"
+              className="w-full rounded-xl py-4 font-medium text-primary-foreground transition-all hover:brightness-110 active:scale-[0.99]"
+              style={{
+                background: "var(--gradient-forest)",
+                boxShadow: "var(--shadow-soft)",
+              }}
+            >
+              Visszajelzés elküldése
+            </button>
+          </form>
+        </>
+      )}
       </div>
     </section>
   );
@@ -357,20 +434,10 @@ function ChoiceCard({
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
           </svg>
         ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 12c2-3 5-5 9-5s7 2 9 5c-2 3-5 5-9 5s-7-2-9-5z" />
-            <path d="M12 9v6M9 12h6" transform="rotate(45 12 12)" />
-          </svg>
+          <X width="18" height="18" strokeWidth="2.5" />
         )}
       </div>
-      <p className="font-serif text-xl leading-tight">{label}</p>
-      <p
-        className={`mt-1 text-[0.7rem] tracking-wide uppercase ${
-          selected ? (isPrimary ? "text-cream/70" : "text-sage") : "text-muted-foreground"
-        }`}
-      >
-        {isPrimary ? "Ott leszünk" : "Nem tudunk jönni"}
-      </p>
+      <p className="font-serif text-xl leading-tight py-2">{label}</p>
     </button>
   );
 }

@@ -1,9 +1,11 @@
+import { Church, Landmark, Home } from "lucide-react";
 import { BotanicalDivider } from "./BotanicalDivider";
 
 interface Venue {
   name: string;
   city: string;
   mapsQuery: string;
+  icon: React.ReactNode;
 }
 
 const venues: Venue[] = [
@@ -11,16 +13,19 @@ const venues: Venue[] = [
     name: "Sarlós Boldogasszony Templom",
     city: "Topolya",
     mapsQuery: "Sarlós Boldogasszony templom, Topolya, Szerbia",
+    icon: <Church className="w-6 h-6" strokeWidth={1.5} />,
   },
   {
     name: "Topolyai Múzeum",
     city: "Topolya",
     mapsQuery: "Topolyai Múzeum, Topolya, Szerbia",
+    icon: <Landmark className="w-6 h-6" strokeWidth={1.5} />,
   },
   {
     name: "Kátai Tanya",
     city: "Mali Iđoš (Kishegyes)",
     mapsQuery: "Kátai Tanya, Mali Iđoš, Szerbia",
+    icon: <Home className="w-6 h-6" strokeWidth={1.5} />,
   },
 ];
 
@@ -41,7 +46,7 @@ export function VenuesSection() {
           {venues.map((venue, idx) => (
             <article
               key={venue.name}
-              className="group relative overflow-hidden rounded-3xl bg-card p-6 sm:p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl border border-sage-soft/60"
+              className="group relative overflow-hidden rounded-3xl bg-card p-6 sm:p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl border border-sage-soft/60 flex flex-col h-full"
               style={{ boxShadow: "var(--shadow-card)" }}
             >
               {/* subtle gradient corner accent */}
@@ -59,27 +64,14 @@ export function VenuesSection() {
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-cream"
                   style={{ background: "var(--gradient-forest)" }}
                 >
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 22s7-7.5 7-13a7 7 0 0 0-14 0c0 5.5 7 13 7 13z" />
-                    <circle cx="12" cy="9" r="2.5" />
-                  </svg>
+                  {venue.icon}
                 </div>
 
-                <div className="flex-1 min-w-0 text-left">
+                <div className="flex-1 min-w-0 text-left mb-4">
                   <p className="eyebrow text-sage text-[0.65rem]">
                     0{idx + 1} · Helyszín
                   </p>
-                  <h3 className="mt-1 font-serif text-2xl text-foreground leading-tight">
+                  <h3 className="mt-1 font-serif text-2xl text-foreground leading-tight min-h-[3.5rem] flex items-center">
                     {venue.name}
                   </h3>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -88,23 +80,25 @@ export function VenuesSection() {
                 </div>
               </div>
 
-              <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(venue.mapsQuery)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="relative mt-6 inline-flex w-full items-center justify-between gap-2 rounded-xl bg-sage-soft/50 px-5 py-3 text-sm font-medium text-forest-deep hover:bg-sage-soft transition-colors"
-              >
-                <span className="inline-flex items-center gap-2">
+              <div className="mt-auto">
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(venue.mapsQuery)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative mt-6 inline-flex w-full items-center justify-between gap-2 rounded-xl bg-sage-soft/50 px-5 py-3 text-sm font-medium text-forest-deep hover:bg-sage-soft transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18M3 12h18" />
+                    </svg>
+                    Útvonaltervezés
+                  </span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18M3 12h18" />
+                    <path d="M5 12h14M13 5l7 7-7 7" />
                   </svg>
-                  Útvonaltervezés
-                </span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14M13 5l7 7-7 7" />
-                </svg>
-              </a>
+                </a>
+              </div>
             </article>
           ))}
         </div>

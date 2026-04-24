@@ -8,16 +8,13 @@ const CONTACTS = [
 
 export function ContactSection() {
   return (
-    <section className="px-5 sm:px-6 py-20 lg:py-24">
+    <section className="px-5 sm:px-6 pt-20 pb-10 lg:py-24 lg:pb-12">
       <div className="max-w-3xl mx-auto text-center">
         <p className="eyebrow text-sage">Elérhetőségeink</p>
-        <h2 className="mt-3 font-serif text-3xl md:text-4xl text-forest-deep italic">
-          Ha bármi kérdésetek van, szeretettel várjuk hívásotokat
-        </h2>
-        <p className="mt-3 text-muted-foreground max-w-lg mx-auto leading-relaxed">
-          Szervezés, szállás vagy bármi más — keressetek minket bizalommal, szívesen segítünk!
-        </p>
         <BotanicalDivider className="max-w-[140px] mx-auto mt-5" />
+        <p className="mt-6 text-foreground/80 italic font-serif text-lg">
+          Ha bármi kérdésetek van, szeretettel várjuk a hívásotokat.
+        </p>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5">
           {CONTACTS.map((c) => (

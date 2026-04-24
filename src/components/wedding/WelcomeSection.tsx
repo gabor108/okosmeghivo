@@ -2,7 +2,7 @@ import { BotanicalDivider } from "./BotanicalDivider";
 
 export function WelcomeSection({ guestName }: { guestName?: string }) {
   return (
-    <section className="px-5 sm:px-6 py-20 sm:py-24 lg:py-28 text-center">
+    <section id="welcome-section" className="px-5 sm:px-6 py-20 sm:py-24 lg:py-28 text-center">
       <div className="max-w-2xl lg:max-w-3xl mx-auto">
         <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-foreground">
           {guestName ? `Kedves ${guestName}!` : "Kedves Vendégünk!"}

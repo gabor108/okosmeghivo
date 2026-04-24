@@ -50,6 +50,7 @@ export const Route = createRootRoute({
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/90667812-8100-4230-a7e5-61ab16ae9593/id-preview-f0231639--274ddeb7-6390-4bf3-a6a8-75da7074da4d.lovable.app-1776789384512.png" },
     ],
     links: [
+      { rel: "icon", href: "/wedding_invite_envelope_og.png" },
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {

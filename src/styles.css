@@ -188,7 +188,7 @@
 
   @keyframes hero-breathe {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.012); }
+    50% { transform: scale(1.045); }
   }
   .animate-hero-float {
     animation: hero-breathe 6s ease-in-out infinite;
@@ -237,4 +237,28 @@
   .animate-sprig-b { animation: sprig-sway-b 9s ease-in-out infinite;  transform-origin: bottom right; }
   .animate-sprig-c { animation: sprig-sway-c 11s ease-in-out infinite; transform-origin: bottom left; }
   .animate-sprig-spin { animation: sprig-spin-slow 30s linear infinite; transform-origin: center; }
+
+  @keyframes blur-in {
+    from {
+      filter: blur(40px);
+      opacity: 0;
+      transform: scale(1.1);
+    }
+    to {
+      filter: blur(0);
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .animate-blur-in {
+    animation: blur-in 1.2s cubic-bezier(0.2, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
 }

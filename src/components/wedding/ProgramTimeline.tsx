@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { Church, Landmark, Home, MapPin } from "lucide-react";
 
 interface ProgramItem {
   time: string;
   title: string;
   description: string;
   icon: "ceremony" | "civil" | "drinks" | "dinner" | "cake" | "dance";
+  mapsLink?: string;
 }
 
 const program: ProgramItem[] = [
@@ -13,18 +15,21 @@ const program: ProgramItem[] = [
     title: "Szertartás",
     description: "A topolyai Sarlós Boldogasszony templomban.",
     icon: "ceremony",
+    mapsLink: "https://www.google.com/maps/dir/?api=1&destination=Sarl%C3%B3s%20Boldogasszony%20templom%2C%20Topolya%2C%20Szerbia",
   },
   {
     time: "16:30",
     title: "Polgári",
     description: "A topolyai múzeumban.",
     icon: "civil",
+    mapsLink: "https://www.google.com/maps/dir/?api=1&destination=Topolyai%20M%C3%BAzeum%2C%20Topolya%2C%20Szerbia",
   },
   {
     time: "18:00",
     title: "Vendégvárás",
     description: "A Kátai tanyán, gyülekező.",
     icon: "drinks",
+    mapsLink: "https://www.google.com/maps/dir/?api=1&destination=K%C3%A1tai%20Tanya%2C%20Mali%20I%C4%91o%C5%A1%2C%20Szerbia",
   },
   {
     time: "19:30",
@@ -48,51 +53,66 @@ const program: ProgramItem[] = [
 
 export function ProgramTimeline() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const isHorizontal = () =>
-      typeof window !== "undefined" && window.innerWidth >= 1024;
-
     const handleScroll = () => {
-      const horizontal = isHorizontal();
-      const anchor = horizontal
-        ? window.innerWidth * 0.5
-        : window.innerHeight * 0.45;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-      itemRefs.current.forEach((el, i) => {
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const center = horizontal
-          ? rect.left + rect.width / 2
-          : rect.top + rect.height / 2;
-        const dist = Math.abs(center - anchor);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = i;
-        }
-      });
-      setActiveIndex(bestIdx);
+      if (!sectionRef.current || window.innerWidth < 1024) return;
+
+      const rect = sectionRef.current.getBoundingClientRect();
+      const sectionHeight = rect.height;
+      const viewHeight = window.innerHeight;
+      
+      const triggerPoint = viewHeight * 0.4;
+      const progress = (triggerPoint - rect.top) / sectionHeight;
+      
+      if (progress < 0) {
+        setActiveIndex(0);
+      } else if (progress > 1) {
+        setActiveIndex(program.length - 1);
+      } else {
+        const newIndex = Math.floor(progress * program.length);
+        setActiveIndex(Math.min(newIndex, program.length - 1));
+      }
     };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (window.innerWidth >= 1024) return;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = Number(entry.target.getAttribute("data-index"));
+            if (!isNaN(index)) {
+              setActiveIndex(index);
+            }
+          }
+        });
+      },
+      {
+        rootMargin: "-20% 0px -60% 0px",
+        threshold: 0,
+      }
+    );
+
+    const elements = document.querySelectorAll(".timeline-track-item");
+    elements.forEach((el) => observer.observe(el));
+
+    window.addEventListener("scroll", handleScroll);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
     };
   }, []);
 
   return (
     <section
-      className="relative py-20 sm:py-28 lg:py-32 overflow-hidden"
+      ref={sectionRef}
+      className="relative py-20 sm:py-28 lg:py-40 overflow-hidden"
       style={{
         background:
           "linear-gradient(165deg, oklch(0.32 0.06 155), oklch(0.22 0.05 158) 60%, oklch(0.18 0.045 158))",
       }}
     >
-      {/* Subtle radial glow */}
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
         style={{
@@ -110,9 +130,8 @@ export function ProgramTimeline() {
           </h2>
         </div>
 
-        {/* ============== MOBILE / TABLET — vertical timeline ============== */}
+        {/* MOBILE / TABLET */}
         <ol className="mt-14 sm:mt-16 relative space-y-12 sm:space-y-14 lg:hidden">
-          {/* vertical line — sits behind the icons */}
           <span
             className="absolute left-7 top-3 bottom-3 w-px bg-sage/25 z-0"
             aria-hidden="true"
@@ -123,10 +142,8 @@ export function ProgramTimeline() {
             return (
               <li
                 key={i}
-                ref={(el) => {
-                  itemRefs.current[i] = el;
-                }}
-                className="relative pl-20"
+                data-index={i}
+                className="relative pl-20 timeline-track-item"
               >
                 <div
                   className={`absolute left-0 top-0 z-10 flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 ${
@@ -140,7 +157,6 @@ export function ProgramTimeline() {
                       : "linear-gradient(165deg, oklch(0.26 0.055 158), oklch(0.18 0.045 158))",
                     color: active ? "var(--gold)" : "oklch(0.78 0.04 155)",
                   }}
-                  aria-label={`${item.time} ${item.title}`}
                 >
                   <ProgramIcon name={item.icon} />
                   {active && (
@@ -170,15 +186,25 @@ export function ProgramTimeline() {
                   <p className="mt-3 text-cream/70 leading-relaxed max-w-sm">
                     {item.description}
                   </p>
+                  {item.mapsLink && (
+                    <a
+                      href={item.mapsLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gold/10 hover:bg-gold/20 px-4 py-2 text-xs font-medium text-gold border border-gold/20 transition-all active:scale-95"
+                    >
+                      <ActionButtonIcon icon={item.icon} />
+                      Útvonalterv
+                    </a>
+                  )}
                 </div>
               </li>
             );
           })}
         </ol>
 
-        {/* ============== DESKTOP — horizontal timeline ============== */}
+        {/* DESKTOP */}
         <ol className="hidden lg:grid mt-20 relative grid-cols-6 gap-6">
-          {/* horizontal line — sits behind the icons */}
           <span
             className="absolute left-8 right-8 top-7 h-px bg-sage/25 z-0"
             aria-hidden="true"
@@ -189,10 +215,8 @@ export function ProgramTimeline() {
             return (
               <li
                 key={i}
-                ref={(el) => {
-                  itemRefs.current[i] = el;
-                }}
-                className="relative flex flex-col items-center text-center px-2"
+                data-index={i}
+                className="relative flex flex-col items-center text-center px-2 timeline-track-item"
               >
                 <div
                   className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-full border transition-all duration-500 ${
@@ -206,7 +230,6 @@ export function ProgramTimeline() {
                       : "linear-gradient(165deg, oklch(0.26 0.055 158), oklch(0.18 0.045 158))",
                     color: active ? "var(--gold)" : "oklch(0.78 0.04 155)",
                   }}
-                  aria-label={`${item.time} ${item.title}`}
                 >
                   <ProgramIcon name={item.icon} />
                   {active && (
@@ -236,6 +259,17 @@ export function ProgramTimeline() {
                   <p className="mt-3 text-sm text-cream/70 leading-relaxed">
                     {item.description}
                   </p>
+                  {item.mapsLink && (
+                    <a
+                      href={item.mapsLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gold/10 hover:bg-gold/20 px-4 py-2 text-xs font-medium text-gold border border-gold/20 transition-all active:scale-95"
+                    >
+                      <ActionButtonIcon icon={item.icon} />
+                      Útvonalterv
+                    </a>
+                  )}
                 </div>
               </li>
             );
@@ -244,6 +278,20 @@ export function ProgramTimeline() {
       </div>
     </section>
   );
+}
+
+function ActionButtonIcon({ icon }: { icon: ProgramItem["icon"] }) {
+  const props = { size: 12, strokeWidth: 2.5 };
+  switch (icon) {
+    case "ceremony":
+      return <Church {...props} />;
+    case "civil":
+      return <Landmark {...props} />;
+    case "drinks":
+      return <Home {...props} />;
+    default:
+      return <MapPin {...props} />;
+  }
 }
 
 function ProgramIcon({ name }: { name: ProgramItem["icon"] }) {

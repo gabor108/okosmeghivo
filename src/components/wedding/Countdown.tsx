@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BotanicalDivider } from "./BotanicalDivider";
 
-const TARGET = new Date("2026-09-12T15:30:00+02:00").getTime();
+const TARGET = new Date("2026-09-12T16:00:00+02:00").getTime();
 
 function getRemaining() {
   const diff = Math.max(0, TARGET - Date.now());
@@ -37,16 +37,20 @@ export function Countdown() {
         </h2>
         <BotanicalDivider className="max-w-[140px] mx-auto mt-4" />
 
-        <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-          {items.map((it) => (
+        <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
+          {items.map((it, idx) => (
             <div
               key={it.label}
-              className="rounded-2xl bg-card border border-sage-soft py-5 sm:py-6 lg:py-8 px-2 shadow-sm"
+              className="group relative rounded-3xl bg-card border border-sage-soft/60 py-6 sm:py-8 lg:py-10 px-2 shadow-sm animate-float overflow-hidden hover:shadow-md transition-all duration-500"
+              style={{ animationDelay: `${idx * 0.4}s` }}
             >
-              <div className="font-serif text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-forest-deep tabular-nums">
+              {/* Subtle background glow */}
+              <div className="absolute inset-0 bg-gradient-to-br from-gold/5 to-sage/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              
+              <div className="relative font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-forest-deep tabular-nums leading-none tracking-tighter">
                 {it.value.toString().padStart(2, "0")}
               </div>
-              <div className="mt-2 text-[0.65rem] sm:text-xs md:text-sm uppercase tracking-widest text-sage">
+              <div className="relative mt-3 text-[0.65rem] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-sage font-medium opacity-80">
                 {it.label}
               </div>
             </div>
